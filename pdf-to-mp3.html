@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PDF to MP3 — Telugu &amp; English Audiobook</title>
+<meta name="description" content="Convert a Telugu or English PDF into an MP3 audiobook, right in your browser." />
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob: https://telugu-tts-proxy.mohammadashrafali96.workers.dev; connect-src 'self' https://telugu-tts-proxy.mohammadashrafali96.workers.dev; object-src 'none'; base-uri 'self'; form-action 'none'; worker-src 'self' blob: https://cdn.jsdelivr.net;" />
+<meta name="referrer" content="no-referrer-when-downgrade" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+
+<style>
+  :root{
+    --bg:#0b1020; --panel:#121a33; --panel2:#0f1730; --line:#1f2b50;
+    --txt:#e6ecff; --muted:#8ea0c8; --accent:#4ade80; --accent2:#38bdf8;
+    --purple:#a78bfa; --warn:#fbbf24; --danger:#f87171; --ok:#22c55e;
+    --radius:14px; --shadow:0 10px 30px rgba(0,0,0,.35);
+    --telugu:'Noto Sans Telugu','Telugu Sangam MN','Gautami',sans-serif;
+    --sans:'Segoe UI',system-ui,-apple-system,Roboto,'Noto Sans',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:var(--sans); color:var(--txt); background:
+      radial-gradient(900px 500px at 10% -10%, #16224a 0%, transparent 60%),
+      radial-gradient(800px 500px at 110% 10%, #1a2a55 0%, transparent 55%),
+      var(--bg);
+    min-height:100vh; line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:900px;margin:0 auto;padding:18px 16px 60px}
+
+  header.top{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    padding:14px 16px;border-radius:var(--radius);border:1px solid var(--line);
+    background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,0));
+    box-shadow:var(--shadow);margin-bottom:18px;
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:46px;height:46px;border-radius:12px;display:grid;place-items:center;
+    background:linear-gradient(135deg,#a78bfa,#38bdf8);color:#04122a;font-weight:800;
+    font-size:22px;font-family:var(--telugu);box-shadow:0 6px 20px rgba(167,139,250,.35)
+  }
+  .brand h1{font-size:18px;line-height:1.2}
+  .brand .sub{font-size:12px;color:var(--muted)}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+  .card h2{font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--accent2)}
+
+  .drop{
+    display:block;border:2px dashed #2b3a6a;border-radius:14px;padding:26px 16px;
+    text-align:center;background:var(--panel2);transition:.2s;cursor:pointer
+  }
+  .drop:hover,.drop.over{border-color:var(--accent2);background:#101a3a}
+  .drop .big{font-size:32px}
+  .drop p{margin-top:6px;color:var(--muted);font-size:13px}
+  .drop .formats{margin-top:4px;font-size:11px;color:#6f86b8}
+  #fileInput{display:none}
+
+  .meta{margin-top:12px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;font-size:13px}
+  .meta .item{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+  .meta .item .k{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+  .meta .item .v{font-weight:600;margin-top:2px;word-break:break-word}
+
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}
+  .row label{font-size:13px;color:var(--muted);min-width:130px}
+  .row select,.row input[type=number]{
+    flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+    padding:8px 10px;border-radius:8px;font-size:13px
+  }
+
+  .btn{
+    appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--txt);
+    padding:10px 16px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:600;
+    display:inline-flex;align-items:center;gap:6px;transition:.15s
+  }
+  .btn:hover{background:#1a2547;border-color:#2b3a6a;transform:translateY(-1px)}
+  .btn.primary{background:linear-gradient(135deg,#a78bfa,#38bdf8);color:#04122a;border:none;font-weight:700}
+  .btn.ghost{background:transparent}
+  .btn.sm{padding:6px 11px;font-size:12px}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:none}
+
+  .progress{margin-top:14px}
+  .bar{height:10px;background:#1a2547;border-radius:10px;overflow:hidden}
+  .bar > span{display:block;height:100%;width:0%;background:linear-gradient(90deg,#a78bfa,#38bdf8);transition:.12s width}
+  .stats{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+
+  .log{
+    margin-top:12px;background:#0a1124;border:1px solid var(--line);border-radius:10px;
+    padding:10px 12px;height:140px;overflow:auto;font-family:ui-monospace,Menlo,Consolas,monospace;
+    font-size:12px;color:#bcd0ff;white-space:pre-wrap
+  }
+  .log .err{color:var(--danger)} .log .ok{color:var(--ok)} .log .warn{color:var(--warn)}
+
+  .audio-box{background:var(--panel2);border:1px solid #2b3a6a;border-radius:12px;padding:12px 14px;margin-top:14px}
+  .audio-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:12px;color:#cbd5e1;flex-wrap:wrap}
+  .audio-head .title{font-weight:700;color:var(--purple)}
+  .speed-btns{display:flex;gap:4px}
+  .speed-btn{background:#1a2547;border:1px solid var(--line);color:var(--muted);padding:2px 7px;border-radius:6px;font-size:11px;cursor:pointer;font-weight:600}
+  .speed-btn.active{background:var(--accent2);color:#04122a;border-color:var(--accent2)}
+  audio{width:100%;height:40px;border-radius:8px;outline:none}
+
+  .preview{
+    margin-top:12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+    padding:12px;max-height:220px;overflow:auto;font-size:13px;white-space:pre-wrap;
+    color:#ffe9c2;font-family:var(--telugu);line-height:1.8
+  }
+
+  .toast{
+    position:fixed;right:16px;bottom:16px;z-index:999;background:#0f1a3a;border:1px solid #2b3a6a;
+    color:#e6ecff;padding:12px 14px;border-radius:10px;box-shadow:var(--shadow);font-size:13px;
+    transform:translateY(20px);opacity:0;pointer-events:none;transition:.2s;max-width:340px
+  }
+  .toast.show{transform:translateY(0);opacity:1}
+  footer{margin-top:26px;text-align:center;color:var(--muted);font-size:12px}
+
+  @media (max-width:640px){
+    .brand h1{font-size:15px}
+    .row label{min-width:100px}
+    .meta{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="logo">🔊</div>
+      <div>
+        <h1>PDF → MP3 Audiobook</h1>
+        <div class="sub">Telugu &amp; English · runs in your browser</div>
+      </div>
+    </div>
+    <button class="btn ghost sm" id="testBtn" type="button">Test TTS</button>
+  </header>
+
+  <section class="card">
+    <h2><span class="dot"></span>Source PDF</h2>
+
+    <label class="drop" id="drop" for="fileInput">
+      <div class="big">📄</div>
+      <p><b>Choose a PDF</b> or drag it here</p>
+      <div class="formats">Telugu or English · text-based · max 50 MB</div>
+    </label>
+    <input type="file" id="fileInput" accept="application/pdf,.pdf" />
+
+    <div class="meta">
+      <div class="item"><div class="k">File</div><div class="v" id="metaName">—</div></div>
+      <div class="item"><div class="k">Size</div><div class="v" id="metaSize">—</div></div>
+      <div class="item"><div class="k">Pages</div><div class="v" id="metaPages">—</div></div>
+      <div class="item"><div class="k">Detected</div><div class="v" id="metaLang">—</div></div>
+    </div>
+
+    <div class="row">
+      <label for="lang">Language</label>
+      <select id="lang">
+        <option value="auto" selected>Auto-detect</option>
+        <option value="te">Telugu (తెలుగు)</option>
+        <option value="en">English</option>
+      </select>
+    </div>
+
+    <div class="row">
+      <label for="rangeMode">Pages</label>
+      <select id="rangeMode">
+        <option value="all" selected>All pages</option>
+        <option value="custom">Custom range</option>
+      </select>
+    </div>
+
+    <div class="row" id="rangeRow" style="display:none">
+      <label>From / To</label>
+      <div style="display:flex;gap:8px;flex:1">
+        <input type="number" id="pageFrom" min="1" value="1" style="flex:1" />
+        <input type="number" id="pageTo" min="1" value="1" style="flex:1" />
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+      <button class="btn primary" id="startBtn" type="button" disabled>Generate MP3</button>
+      <button class="btn ghost" id="cancelBtn" type="button" disabled>Cancel</button>
+    </div>
+
+    <div class="progress">
+      <div class="bar"><span id="bar"></span></div>
+      <div class="stats"><span id="status">Ready</span><span id="pct">0%</span></div>
+    </div>
+
+    <div class="log" id="log"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="dot"></span>Audio</h2>
+
+    <div class="audio-box">
+      <div class="audio-head">
+        <span class="title">🔊 Playback</span>
+        <span class="speed-btns">
+          <button class="speed-btn" data-speed="0.75" type="button">0.75×</button>
+          <button class="speed-btn active" data-speed="1" type="button">1×</button>
+          <button class="speed-btn" data-speed="1.25" type="button">1.25×</button>
+          <button class="speed-btn" data-speed="1.5" type="button">1.5×</button>
+        </span>
+      </div>
+      <audio id="audio" controls preload="none"></audio>
+    </div>
+
+    <div class="preview" id="preview">Text preview will appear here after you load a PDF.</div>
+
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+      <button class="btn primary" id="downloadBtn" type="button" disabled>⬇ Download MP3</button>
+    </div>
+  </section>
+
+  <footer>Powered by Cloudflare Workers · Google TTS</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+
+const CFG = {
+  PROXY: 'https://telugu-tts-proxy.mohammadashrafali96.workers.dev',
+  MAX_FILE_BYTES: 50 * 1024 * 1024,
+  CHUNK_CHARS: 180,
+  CONCURRENCY: 6,
+  MAX_CHUNKS: 2000,
+  RETRIES: 2,
+};
+
+const S = {
+  file: null,
+  pages: [],
+  lang: 'en',
+  busy: false,
+  cancel: false,
+  blob: null,
+  url: null,
+};
+
+const $ = (id) => document.getElementById(id);
+const ui = {
+  drop: $('drop'), fileInput: $('fileInput'),
+  metaName: $('metaName'), metaSize: $('metaSize'), metaPages: $('metaPages'), metaLang: $('metaLang'),
+  lang: $('lang'), rangeMode: $('rangeMode'), rangeRow: $('rangeRow'),
+  pageFrom: $('pageFrom'), pageTo: $('pageTo'),
+  startBtn: $('startBtn'), cancelBtn: $('cancelBtn'),
+  bar: $('bar'), status: $('status'), pct: $('pct'),
+  log: $('log'), preview: $('preview'), audio: $('audio'),
+  downloadBtn: $('downloadBtn'), testBtn: $('testBtn'), toast: $('toast'),
+};
+
+/* ---------------------------------------------------------------- helpers */
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
+
+function log(msg, cls) {
+  const line = document.createElement('div');
+  if (cls) line.className = cls;
+  line.textContent = '[' + new Date().toLocaleTimeString() + '] ' + msg;
+  ui.log.appendChild(line);
+  while (ui.log.childElementCount > 150) ui.log.removeChild(ui.log.firstChild);
+  ui.log.scrollTop = ui.log.scrollHeight;
+}
+
+let _toastTimer;
+function toast(msg) {
+  ui.toast.textContent = msg;
+  ui.toast.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => ui.toast.classList.remove('show'), 4500);
+}
+
+function setProgress(pct, text) {
+  const p = Math.max(0, Math.min(100, Math.round(pct)));
+  ui.bar.style.width = p + '%';
+  ui.pct.textContent = p + '%';
+  if (text) ui.status.textContent = text;
+}
+
+function formatBytes(n) {
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return (n / 1024).toFixed(0) + ' KB';
+  return (n / 1048576).toFixed(1) + ' MB';
+}
+
+function sanitizeFilename(name) {
+  return String(name).replace(/[\/\\:*?"<>|\u0000-\u001f]/g, '_').replace(/^\.+/, '').slice(0, 120) || 'document';
+}
+
+/* ------------------------------------------------------- language detection */
+
+function detectLanguage(text) {
+  const telugu = (text.match(/[\u0C00-\u0C7F]/g) || []).length;
+  const latin = (text.match(/[A-Za-z]/g) || []).length;
+  if (!telugu && !latin) return 'en';
+  return telugu > latin ? 'te' : 'en';
+}
+
+function langLabel(code) {
+  return code === 'te' ? 'Telugu (తెలుగు)' : 'English';
+}
+
+/* ------------------------------------------------------------ pdf reading */
+
+function verifyPdfMagic(buffer) {
+  const head = new Uint8Array(buffer.slice(0, 5));
+  return String.fromCharCode.apply(null, head) === '%PDF-';
+}
+
+function extractPageText(items, viewportHeight) {
+  const raw = [];
+  for (const it of items) {
+    if (!it || typeof it.str !== 'string') continue;
+    const str = it.str.replace(/\s+/g, ' ').trim();
+    if (!str) continue;
+    const t = it.transform || [1, 0, 0, 1, 0, 0];
+    raw.push({ str, x: t[4], y: viewportHeight - t[5], fs: Math.abs(t[3]) || 10 });
+  }
+  if (!raw.length) return '';
+
+  raw.sort((a, b) => (Math.abs(a.y - b.y) > 2 ? a.y - b.y : a.x - b.x));
+
+  const lines = [];
+  let cur = null;
+  for (const o of raw) {
+    if (!cur) { cur = { y: o.y, fs: o.fs, items: [o] }; continue; }
+    const tol = Math.max(cur.fs, o.fs) * 0.45;
+    if (Math.abs(o.y - cur.y) <= tol) { cur.items.push(o); cur.fs = Math.max(cur.fs, o.fs); }
+    else { lines.push(cur); cur = { y: o.y, fs: o.fs, items: [o] }; }
+  }
+  if (cur) lines.push(cur);
+
+  return lines
+    .map((ln) => ln.items.sort((a, b) => a.x - b.x).map((i) => i.str).join(' ').replace(/\s+/g, ' ').trim())
+    .filter(Boolean)
+    .join('\n');
+}
+
+async function handleFile(file) {
+  if (S.busy) return;
+  if (!window.pdfjsLib) { log('pdf.js failed to load.', 'err'); return; }
+
+  if (!file) return;
+  if (file.size > CFG.MAX_FILE_BYTES) {
+    log('File is ' + formatBytes(file.size) + ' — limit is 50 MB.', 'err');
+    toast('File too large.');
+    return;
+  }
+  if (!(file.type === 'application/pdf' || /\.pdf$/i.test(file.name))) {
+    log('That is not a PDF.', 'err');
+    toast('Please choose a PDF.');
+    return;
+  }
+
+  reset();
+  S.file = file;
+  ui.metaName.textContent = file.name;
+  ui.metaSize.textContent = formatBytes(file.size);
+  ui.metaPages.textContent = '…';
+  log('Loading ' + file.name, 'warn');
+
+  try {
+    const buffer = await file.arrayBuffer();
+    if (!verifyPdfMagic(buffer)) {
+      log('File is not a valid PDF (%PDF- header missing).', 'err');
+      return;
+    }
+
+    const pdf = await pdfjsLib.getDocument({
+      data: new Uint8Array(buffer),
+      isEvalSupported: false,
+    }).promise;
+
+    const total = pdf.numPages;
+    ui.metaPages.textContent = total;
+    ui.pageTo.value = total;
+    ui.pageTo.max = total;
+    ui.pageFrom.max = total;
+
+    const pages = [];
+    for (let i = 1; i <= total; i++) {
+      const page = await pdf.getPage(i);
+      const viewport = page.getViewport({ scale: 1 });
+      const content = await page.getTextContent();
+      pages.push(extractPageText(content.items, viewport.height));
+      page.cleanup();
+      if (i % 10 === 0) { ui.status.textContent = 'Reading ' + i + '/' + total; await nextFrame(); }
+    }
+
+    S.pages = pages;
+    const fullText = pages.join('\n');
+    S.lang = detectLanguage(fullText);
+    ui.metaLang.textContent = langLabel(S.lang) + ' (auto)';
+
+    const withText = pages.filter((p) => p.trim().length > 20).length;
+    log('Read ' + total + ' page(s), ' + withText + ' with text.', 'ok');
+    log('Detected language: ' + langLabel(S.lang), 'ok');
+
+    if (!withText) {
+      log('No selectable text — this looks like a scanned PDF. Run OCR first.', 'err');
+      toast('No text found — scanned PDF.');
+      return;
+    }
+
+    ui.preview.textContent = fullText.replace(/\s+/g, ' ').trim().slice(0, 600) + '…';
+    ui.startBtn.disabled = false;
+    ui.status.textContent = 'Ready';
+  } catch (e) {
+    log('Failed to read PDF: ' + (e.message || e), 'err');
+    toast('Could not read that PDF.');
+  }
+}
+
+/* ------------------------------------------------------------------- tts */
+
+function splitChunks(text, maxLen) {
+  const clean = String(text).replace(/\s+/g, ' ').trim();
+  if (!clean) return [];
+  const sentences = clean.match(/[^.!?।]+[.!?।]*(?:\s+|$)/g) || [clean];
+  const out = [];
+  let buf = '';
+  for (const s of sentences) {
+    const t = s.trim();
+    if (!t) continue;
+    if ((buf + ' ' + t).trim().length <= maxLen) {
+      buf = (buf ? buf + ' ' + t : t).trim();
+    } else {
+      if (buf) out.push(buf);
+      if (t.length <= maxLen) {
+        buf = t;
+      } else {
+        let w = '';
+        for (const word of t.split(' ')) {
+          if ((w + ' ' + word).trim().length <= maxLen) w = (w ? w + ' ' + word : word).trim();
+          else { if (w) out.push(w); w = word; }
+        }
+        buf = w;
+      }
+    }
+  }
+  if (buf) out.push(buf);
+  return out;
+}
+
+async function fetchChunk(text, idx, total, lang) {
+  const url = CFG.PROXY + '/tts?q=' + encodeURIComponent(text) +
+    '&tl=' + lang + '&idx=' + idx + '&total=' + total;
+  const res = await fetch(url);
+  if (!res.ok) {
+    let detail = '';
+    try { const j = await res.json(); detail = j.error || ''; } catch (e) {}
+    throw new Error('HTTP ' + res.status + (detail ? ' — ' + detail : ''));
+  }
+  const buf = await res.arrayBuffer();
+  if (buf.byteLength < 200) throw new Error('chunk too small');
+  return buf;
+}
+
+async function pool(items, n, fn) {
+  const queue = items.slice();
+  const runners = [];
+  for (let k = 0; k < Math.max(1, Math.min(n, queue.length || 1)); k++) {
+    runners.push((async () => {
+      while (queue.length) {
+        if (S.cancel) return;
+        await fn(queue.shift());
+      }
+    })());
+  }
+  await Promise.all(runners);
+}
+
+function parseRange(total) {
+  if (ui.rangeMode.value === 'all') return { start: 0, end: total - 1 };
+  let from = Math.max(1, parseInt(ui.pageFrom.value, 10) || 1);
+  let to = Math.min(total, parseInt(ui.pageTo.value, 10) || total);
+  if (to < from) to = from;
+  return { start: from - 1, end: to - 1 };
+}
+
+async function generate() {
+  if (S.busy || !S.pages.length) return;
+
+  S.busy = true;
+  S.cancel = false;
+  ui.startBtn.disabled = true;
+  ui.cancelBtn.disabled = false;
+  ui.downloadBtn.disabled = true;
+
+  const t0 = performance.now();
+
+  try {
+    const range = parseRange(S.pages.length);
+    const text = S.pages.slice(range.start, range.end + 1).join('\n').trim();
+    if (!text) { toast('No text in the selected pages.'); return; }
+
+    const lang = ui.lang.value === 'auto' ? detectLanguage(text) : ui.lang.value;
+    S.lang = lang;
+    ui.metaLang.textContent = langLabel(lang);
+
+    let chunks = splitChunks(text, CFG.CHUNK_CHARS);
+    if (chunks.length > CFG.MAX_CHUNKS) {
+      log('Capping at ' + CFG.MAX_CHUNKS + ' chunks (of ' + chunks.length + ').', 'warn');
+      chunks = chunks.slice(0, CFG.MAX_CHUNKS);
+    }
+
+    log('Generating ' + chunks.length + ' audio chunk(s) in ' + langLabel(lang) + '…', 'warn');
+
+    const buffers = new Array(chunks.length);
+    let done = 0;
+    let failed = 0;
+
+    await pool(chunks.map((c, i) => ({ text: c, i })), CFG.CONCURRENCY, async (item) => {
+      let lastErr;
+      for (let attempt = 0; attempt <= CFG.RETRIES; attempt++) {
+        try {
+          buffers[item.i] = await fetchChunk(item.text, item.i, chunks.length, lang);
+          lastErr = null;
+          break;
+        } catch (e) {
+          lastErr = e;
+          if (attempt < CFG.RETRIES) await sleep(600 * (attempt + 1));
+        }
+      }
+      if (lastErr) {
+        failed++;
+        if (failed <= 3) log('Chunk ' + (item.i + 1) + ' failed: ' + lastErr.message, 'err');
+      }
+      done++;
+      const elapsed = Math.max(0.2, (performance.now() - t0) / 1000);
+      const eta = Math.max(0, Math.round((chunks.length - done) / Math.max(0.1, done / elapsed)));
+      setProgress((done / chunks.length) * 100, done + '/' + chunks.length + ' chunks · ETA ' + eta + 's');
+    });
+
+    const good = buffers.filter(Boolean);
+    if (!good.length) throw new Error('every audio chunk failed');
+
+    const blob = new Blob(good, { type: 'audio/mpeg' });
+    S.blob = blob;
+
+    if (S.url) URL.revokeObjectURL(S.url);
+    S.url = URL.createObjectURL(blob);
+    ui.audio.src = S.url;
+
+    ui.downloadBtn.disabled = false;
+    setProgress(100, 'Done');
+    log('MP3 ready: ' + formatBytes(blob.size) +
+      (failed ? ' (' + failed + ' chunk(s) failed)' : ''), 'ok');
+    toast('MP3 ready — press play or download.');
+  } catch (e) {
+    log('Audio failed: ' + (e.message || e), 'err');
+    toast('Audio generation failed — see log.');
+  } finally {
+    S.busy = false;
+    ui.startBtn.disabled = !S.pages.length;
+    ui.cancelBtn.disabled = true;
+  }
+}
+
+/* --------------------------------------------------------------- download */
+
+function download() {
+  if (!S.blob) { toast('Generate the audio first.'); return; }
+  const base = sanitizeFilename((S.file && S.file.name ? S.file.name : 'document').replace(/\.pdf$/i, ''));
+  const name = base + '-' + S.lang + '.mp3';
+  const url = URL.createObjectURL(S.blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 120000);
+  log('Downloaded ' + name, 'ok');
+}
+
+/* ------------------------------------------------------------------ reset */
+
+function reset() {
+  S.cancel = true;
+  S.pages = [];
+  S.blob = null;
+  if (S.url) { URL.revokeObjectURL(S.url); S.url = null; }
+  ui.audio.removeAttribute('src');
+  ui.downloadBtn.disabled = true;
+  ui.startBtn.disabled = true;
+  ui.preview.textContent = 'Text preview will appear here after you load a PDF.';
+  ui.metaPages.textContent = '—';
+  ui.metaLang.textContent = '—';
+  setProgress(0, 'Ready');
+}
+
+/* ---------------------------------------------------------------- wiring */
+
+ui.fileInput.addEventListener('change', (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (f) handleFile(f);
+});
+
+['dragenter', 'dragover'].forEach((t) =>
+  ui.drop.addEventListener(t, (e) => { e.preventDefault(); ui.drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach((t) =>
+  ui.drop.addEventListener(t, (e) => { e.preventDefault(); ui.drop.classList.remove('over'); }));
+ui.drop.addEventListener('drop', (e) => {
+  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) handleFile(f);
+});
+
+ui.rangeMode.addEventListener('change', () => {
+  ui.rangeRow.style.display = ui.rangeMode.value === 'custom' ? 'flex' : 'none';
+});
+
+ui.startBtn.addEventListener('click', generate);
+ui.cancelBtn.addEventListener('click', () => {
+  if (!S.busy) return;
+  S.cancel = true;
+  ui.cancelBtn.disabled = true;
+  log('Cancelling…', 'warn');
+});
+ui.downloadBtn.addEventListener('click', download);
+
+document.querySelectorAll('.speed-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    ui.audio.playbackRate = parseFloat(btn.dataset.speed) || 1;
+  });
+});
+
+ui.testBtn.addEventListener('click', async () => {
+  log('Testing TTS proxy…', 'warn');
+  try {
+    const a = await fetchChunk('నమస్కారం', 0, 1, 'te');
+    const b = await fetchChunk('Hello world', 0, 1, 'en');
+    log('TTS OK — Telugu ' + a.byteLength + ' B, English ' + b.byteLength + ' B.', 'ok');
+    toast('TTS proxy is working.');
+  } catch (e) {
+    log('TTS failed: ' + (e.message || e), 'err');
+    toast('TTS proxy failed.');
+  }
+});
+
+window.addEventListener('error', (e) => { if (e && e.message) log('JS error: ' + e.message, 'err'); });
+window.addEventListener('unhandledrejection', (e) => {
+  const r = e && e.reason;
+  log('Unhandled: ' + ((r && r.message) || r), 'err');
+});
+
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+} else {
+  log('pdf.js did not load — check the CDN.', 'err');
+}
+
+setProgress(0, 'Ready');
+log('Ready. Upload a Telugu or English PDF.', 'ok');
+
+})();
+</script>
+</body>
+</html>
